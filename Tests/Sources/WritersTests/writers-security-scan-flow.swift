@@ -161,7 +161,7 @@ extension WritersFlowSuite {
 
                 // Runs inside the operation, after the parent was checked and
                 // opened: the moment an attacker would swap it.
-                let racing = FileSystemConfinement(roots: [project]) { physical, _ in
+                let racing = FileSystemConfinement(roots: [project]) { physical, _, _ in
                     guard physical.lastPathComponent.hasSuffix(".tmp"),
                           !FileManager.default.fileExists(atPath: project.appendingPathComponent("src-old").path)
                     else { return }

@@ -95,7 +95,7 @@ public struct WorkspaceWriter: Sendable {
             roots: access.roots.values.map {
                 $0.scope.rootURL
             }
-        ) { _, logical in
+        ) { _, logical, _ in
             do {
                 try WorkspaceWriter(
                     access: access

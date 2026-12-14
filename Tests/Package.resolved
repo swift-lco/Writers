@@ -1,5 +1,5 @@
 {
-  "originHash" : "1ab84c35db810c4b38cca9efc043a5d162b7037de788f7950f41579c8eccbccb",
+  "originHash" : "a7cb5482559c80ec48e8c5298946141d5da50224b7ce0353eecf36c7251b89b2",
   "pins" : [
     {
       "identity" : "atomos",
@@ -70,7 +70,7 @@
       "location" : "https://github.com/swift-lco/IO.git",
       "state" : {
         "branch" : "master",
-        "revision" : "6c773364c685739589582fe1f9ce90ed4407629b"
+        "revision" : "304abba27ab4d493bb30bd0ffba5a1fa05d01a04"
       }
     },
     {
