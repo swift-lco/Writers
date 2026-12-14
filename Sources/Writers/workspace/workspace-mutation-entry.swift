@@ -1,4 +1,5 @@
 import Foundation
+import IO
 import Path
 
 public enum WorkspaceMutationEntry: Sendable {
@@ -204,6 +205,11 @@ public struct WorkspaceCopyResource: Sendable {
             type: nil
         )
 
+        try workspace.requireTreeAllowed(
+            from: authorizedSource.absoluteURL,
+            to: authorizedDestination.absoluteURL
+        )
+
         return .copy(
             from: authorizedSource.absoluteURL,
             to: authorizedDestination.absoluteURL,
@@ -245,6 +251,11 @@ public struct WorkspaceMoveResource: Sendable {
             type: nil
         )
 
+        try workspace.requireTreeAllowed(
+            from: authorizedSource.absoluteURL,
+            to: authorizedDestination.absoluteURL
+        )
+
         return .move(
             from: authorizedSource.absoluteURL,
             to: authorizedDestination.absoluteURL,
@@ -284,5 +295,68 @@ public struct WorkspaceDeleteResource: Sendable {
             at: authorized.absoluteURL,
             policy: policy
         )
+    }
+}
+
+extension WorkspaceWriter {
+    /// A directory copy or move carries its whole tree, but only its top was
+    /// authorized. A deny rule anchored below it (`config/credentials.json`,
+    /// `.github/workflows/**`) would match neither the source nor the
+    /// destination, so every descendant is checked at both places: where it is
+    /// and where it lands.
+    ///
+    /// Links inside the tree are moved or copied as links, never followed, so
+    /// only the policy applies to them, not where they lead.
+    ///
+    /// Cost: one walk of the source tree, only when the source is a directory.
+    func requireTreeAllowed(
+        from source: URL,
+        to destination: URL
+    ) throws {
+        guard try FileInspector(
+            source
+        ).inspect().kind == .directory else {
+            return
+        }
+
+        let base = source.standardizedFileURL.path
+
+        for entry in try FileSystem.default.directory.entries(
+            source,
+            recursive: true
+        ) {
+            let path = entry.url.standardizedFileURL.path
+            guard path.hasPrefix(base + "/") else {
+                continue
+            }
+
+            let relative = String(
+                path.dropFirst(base.count + 1)
+            )
+            let type: PathSegmentType? = entry.kind == .directory
+                ? .directory
+                : .file
+
+            for url in [
+                source.appendingPathComponent(relative),
+                destination.appendingPathComponent(relative),
+            ] {
+                do {
+                    try reauthorize(
+                        url,
+                        type: type
+                    )
+                } catch let error as PathSandboxError {
+                    // The policy check runs before links are followed, so a
+                    // link error means the policy allowed this path.
+                    switch error {
+                    case .symlinkEscapesRoots, .symlinkNotFollowed, .symlinkLoop:
+                        continue
+                    default:
+                        throw error
+                    }
+                }
+            }
+        }
     }
 }

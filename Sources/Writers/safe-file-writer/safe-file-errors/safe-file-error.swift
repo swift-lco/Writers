@@ -11,6 +11,10 @@ public enum SafeFileError: Error, LocalizedError {
     case overwriteConflict(SafeFileOverwriteConflict)
     case backupNotFound(URL)
     case nothingToRestore(URL)
+    /// The backup directory, or a set inside it, exists as something other than
+    /// a real directory (a symlink planted next to the target, say). Backups are
+    /// never written through it.
+    case backupLocationNotDirectory(URL)
     case io(underlying: Error)
 
     public var errorDescription: String? {
@@ -43,6 +47,9 @@ public enum SafeFileError: Error, LocalizedError {
 
         case .nothingToRestore(let url):
             return "No current file to replace at: \(url.path)"
+
+        case .backupLocationNotDirectory(let url):
+            return "Backup location is not a real directory (a symlink?): \(url.path)"
 
         case .io(let underlying):
             return "I/O error: \(underlying.explanation)"
@@ -84,6 +91,9 @@ public enum SafeFileError: Error, LocalizedError {
             return url
 
         case .nothingToRestore(let url):
+            return url
+
+        case .backupLocationNotDirectory(let url):
             return url
 
         case .io:

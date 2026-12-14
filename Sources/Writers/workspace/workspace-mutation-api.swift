@@ -49,13 +49,30 @@ public struct WorkspaceMutationAPI: Sendable {
         )
     }
 
+    /// Applies `plan`, authorizing each entry again right before it runs: the
+    /// plan authorized every path against the tree as it was, and an earlier
+    /// move or copy in the same plan can put a symlink on a later entry's path.
+    /// A caller's own `admission` runs first.
     @discardableResult
     public func apply(
         _ plan: StandardMutationPlan,
         options: StandardMutationApplyOptions = .init(),
         context: WriteExecutionContext = .init()
     ) -> StandardMutationResult {
-        workspace.writer.mutations.apply(
+        var context = context
+        let outer = context.admission
+        let workspace = workspace
+
+        context.admission = { planned in
+            try outer?(
+                planned
+            )
+            try workspace.reauthorize(
+                planned.entry
+            )
+        }
+
+        return workspace.writer.mutations.apply(
             plan,
             options: options,
             context: context

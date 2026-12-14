@@ -99,6 +99,9 @@ public struct StandardMutationApplier: Sendable {
             var started = false
 
             do {
+                try context.admission?(
+                    entry
+                )
                 try entry.requireCurrent()
                 started = true
 

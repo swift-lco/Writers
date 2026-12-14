@@ -81,6 +81,54 @@ public struct WorkspaceWriter: Sendable {
         )
     }
 
+    /// Authorizes every path `entry` touches against the tree as it is now,
+    /// under the root that contains it (the innermost governs, as always).
+    public func reauthorize(
+        _ entry: StandardMutationEntry
+    ) throws {
+        let type: PathSegmentType?
+        switch entry {
+        case .create_text, .replace_text, .edit_text:
+            type = .file
+        case .copy, .move, .delete:
+            type = nil
+        }
+
+        for url in entry.targets {
+            try reauthorize(
+                url,
+                type: type
+            )
+        }
+    }
+
+    public func reauthorize(
+        _ url: URL,
+        type: PathSegmentType? = nil
+    ) throws {
+        let path = url.standardizedFileURL.path
+        let containing = access.roots.values
+            .filter {
+                let root = $0.scope.rootURL.standardizedFileURL.path
+                return path == root || path.hasPrefix(root == "/" ? "/" : root + "/")
+            }
+            .max {
+                $0.scope.rootURL.path.count < $1.scope.rootURL.path.count
+            }
+
+        guard let containing else {
+            throw WorkspaceWriterError.outsideRoots(
+                url
+            )
+        }
+
+        _ = try access.authorize(
+            url,
+            rootIdentifier: containing.id,
+            type: type
+        )
+    }
+
     public func file(
         _ rawPath: String,
         rootIdentifier: PathAccessRootIdentifier? = nil,
@@ -127,5 +175,17 @@ public struct WorkspaceWriter: Sendable {
         return writer.file(
             authorized.absoluteURL
         )
+    }
+}
+
+public enum WorkspaceWriterError: Error, Sendable, LocalizedError, Hashable {
+    /// A planned path is under none of the workspace's roots.
+    case outsideRoots(URL)
+
+    public var errorDescription: String? {
+        switch self {
+        case .outsideRoots(let url):
+            return "Path is outside every workspace root: \(url.path)"
+        }
     }
 }

@@ -296,6 +296,11 @@ public extension SafelyWritable {
         try fileSystem.directory.create(
             base
         )
+        // Creating an existing path succeeds even when it is a symlink, and the
+        // clone and the pruning below would then act wherever it points.
+        try requireRealDirectory(
+            base
+        )
 
         let set = base.appendingPathComponent(
             "\(options.backupSetPrefix)\(timestamp)",
@@ -305,8 +310,25 @@ public extension SafelyWritable {
         try fileSystem.directory.create(
             set
         )
+        try requireRealDirectory(
+            set
+        )
 
         return set
+    }
+
+    /// One `lstat`: `url` must be a directory itself, not a link to one.
+    @inlinable
+    func requireRealDirectory(
+        _ url: URL
+    ) throws {
+        guard try FileInspector(
+            url
+        ).inspect().kind == .directory else {
+            throw SafeFileError.backupLocationNotDirectory(
+                url
+            )
+        }
     }
 
     /// Keeps the newest `keep` backup sets. `preserving` (the set just written)
@@ -328,6 +350,10 @@ public extension SafelyWritable {
             ? keep
             : max(0, keep - 1)
         let fileSystem = FileSystem.default
+
+        try requireRealDirectory(
+            baseDir
+        )
 
         let dirs = try fileSystem.directory.contents(
             baseDir,

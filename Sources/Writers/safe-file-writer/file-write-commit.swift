@@ -31,7 +31,8 @@ enum FileWriteCommit {
         to url: URL,
         replacingExisting: Bool,
         atomic: Bool,
-        durable: Bool
+        durable: Bool,
+        newFilePermissions: UInt16 = 0o666
     ) throws {
         let fileSystem = FileSystem.default
 
@@ -41,7 +42,7 @@ enum FileWriteCommit {
                 data,
                 to: url,
                 mode: .truncate,
-                permissions: 0o666,
+                permissions: newFilePermissions,
                 durable: durable
             )
             return
@@ -54,12 +55,12 @@ enum FileWriteCommit {
         do {
             // A replacement receives the original's mode before it becomes
             // visible at the target; until then keep it private. A new file
-            // gets the ordinary umask-derived mode.
+            // gets `newFilePermissions`, less the umask.
             try writeFile(
                 data,
                 to: staging,
                 mode: .create,
-                permissions: replacingExisting ? 0o600 : 0o666,
+                permissions: replacingExisting ? 0o600 : newFilePermissions,
                 durable: durable
             )
 

@@ -243,6 +243,7 @@ extension SafeFileError: ErrorNamespaced, ErrorDispositionProviding {
         case .overwriteConflict: return "overwrite_conflict"
         case .backupNotFound: return "backup_not_found"
         case .nothingToRestore: return "nothing_to_restore"
+        case .backupLocationNotDirectory: return "backup_location_not_directory"
         case .io: return "io"
         default: return "overwrite_conflict"
         }

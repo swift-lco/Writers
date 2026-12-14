@@ -97,15 +97,11 @@ public extension StandardMutationRecordStore {
                 name: name
             )
 
-            try FileSystem.default.directory.create(
-                url.deletingLastPathComponent()
-            )
-
-            try Data(
-                content.utf8
-            ).write(
-                to: url,
-                options: .atomic
+            try Self.writePrivate(
+                Data(
+                    content.utf8
+                ),
+                to: url
             )
 
             return .local(
@@ -126,10 +122,6 @@ public extension StandardMutationRecordStore {
                 name: "rollback.json"
             )
 
-            try FileSystem.default.directory.create(
-                url.deletingLastPathComponent()
-            )
-
             let encoder = JSONEncoder()
             encoder.outputFormatting = [
                 .prettyPrinted,
@@ -140,14 +132,59 @@ public extension StandardMutationRecordStore {
                 operations
             )
 
-            try data.write(
-                to: url,
-                options: .atomic
+            try Self.writePrivate(
+                data,
+                to: url
             )
 
             return .local(
                 url
             )
+        }
+
+        /// Payloads hold whole files, secrets included: the file is created 0600
+        /// and its mutation and `payloads` directories 0700, whatever the umask.
+        /// Atomic, through the same commit path as every Writers write.
+        static func writePrivate(
+            _ data: Data,
+            to url: URL
+        ) throws {
+            let fileSystem = FileSystem.default
+            let directory = url.deletingLastPathComponent()
+
+            for private_ in [directory.deletingLastPathComponent(), directory] {
+                if !fileSystem.exists(private_) {
+                    try fileSystem.directory.create(
+                        private_
+                    )
+                    try fileSystem.setPermissions(
+                        private_,
+                        0o700
+                    )
+                }
+            }
+
+            let existed = fileSystem.exists(
+                url
+            )
+
+            try FileWriteCommit.write(
+                data,
+                to: url,
+                replacingExisting: existed,
+                atomic: true,
+                durable: false,
+                newFilePermissions: 0o600
+            )
+
+            if existed {
+                // A record written before this change keeps its old mode
+                // through `replace`; tighten it.
+                try fileSystem.setPermissions(
+                    url,
+                    0o600
+                )
+            }
         }
 
         private func payloadURL(

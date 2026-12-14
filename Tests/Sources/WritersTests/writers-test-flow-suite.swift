@@ -13,6 +13,7 @@ enum WritersFlowSuite: TestFlowRegistry {
         backupNamingFlow,
         backupKeepZeroFlow,
         symlinkWriteThroughFlow,
+        securityScanFlow,
         backupRecordContractFlow,
         externalBackupStoreFlow,
         durableMutationValuesFlow,
