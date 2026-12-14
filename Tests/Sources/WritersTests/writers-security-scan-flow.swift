@@ -142,6 +142,39 @@ extension WritersFlowSuite {
                 )
             }
 
+            Step("a move that would carry a nested root away is refused") {
+                let workspace = try TestWorkspace("security-nested-root-move")
+                defer { workspace.remove() }
+
+                let project = try workspace.directory("project")
+                let nested = project.appendingPathComponent("area/vendor")
+                try FileManager.default.createDirectory(at: nested, withIntermediateDirectories: true)
+                try FileManager.default.createDirectory(
+                    at: project.appendingPathComponent("docs"),
+                    withIntermediateDirectories: true
+                )
+                _ = try StandardWriter(nested.appendingPathComponent("lib.txt"))
+                    .write("x\n", options: .overwriteWithoutBackup)
+                _ = try StandardWriter(project.appendingPathComponent("docs/a.md"))
+                    .write("a\n", options: .overwriteWithoutBackup)
+
+                let writer = WorkspaceWriter(
+                    access: PathAccessController(
+                        roots: [
+                            .init(id: "project", label: "Project", scope: try .init(root: project), isDefault: true),
+                            .init(id: "vendor", label: "Vendor", scope: try .init(root: nested)),
+                        ],
+                        defaultRootIdentifier: "project"
+                    )
+                )
+
+                try Expect.throwsError("nested.move-area-refused") {
+                    _ = try writer.mutations.plan(.move(from: "area", to: "elsewhere"))
+                }
+                let plan = try writer.mutations.plan(.move(from: "docs", to: "guide"))
+                try Expect.equal(writer.mutations.apply(plan).status, .applied, "nested.other-move-applied")
+            }
+
             Step("directory copy and move check every descendant against deny rules (F11, F12)") {
                 let workspace = try TestWorkspace("security-tree-deny")
                 defer { workspace.remove() }

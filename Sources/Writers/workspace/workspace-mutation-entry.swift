@@ -255,6 +255,9 @@ public struct WorkspaceMoveResource: Sendable {
             from: authorizedSource.absoluteURL,
             to: authorizedDestination.absoluteURL
         )
+        try workspace.requireNoRootMoved(
+            authorizedSource.absoluteURL
+        )
 
         return .move(
             from: authorizedSource.absoluteURL,
@@ -357,6 +360,31 @@ extension WorkspaceWriter {
                     }
                 }
             }
+        }
+    }
+}
+
+extension WorkspaceWriter {
+    /// A root's rules hold at its installed path. Moving the directory that is,
+    /// or contains, another root would carry that root's files away from its
+    /// rules, so such a move is refused. (A copy is checked file by file under
+    /// the nested root's rules by `requireTreeAllowed`, and leaves the root in
+    /// place.)
+    func requireNoRootMoved(
+        _ source: URL
+    ) throws {
+        let path = source.standardizedFileURL.path
+
+        for root in access.roots.values {
+            let rootPath = root.scope.rootURL.standardizedFileURL.path
+            guard rootPath == path || rootPath.hasPrefix(path + "/") else {
+                continue
+            }
+
+            throw WorkspaceWriterError.movesRoot(
+                source: source,
+                root: root.id.rawValue
+            )
         }
     }
 }

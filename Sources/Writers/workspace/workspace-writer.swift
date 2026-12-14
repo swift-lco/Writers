@@ -181,11 +181,15 @@ public struct WorkspaceWriter: Sendable {
 public enum WorkspaceWriterError: Error, Sendable, LocalizedError, Hashable {
     /// A planned path is under none of the workspace's roots.
     case outsideRoots(URL)
+    /// A move would carry an installed root, and its rules, away from its path.
+    case movesRoot(source: URL, root: String)
 
     public var errorDescription: String? {
         switch self {
         case .outsideRoots(let url):
             return "Path is outside every workspace root: \(url.path)"
+        case .movesRoot(let source, let root):
+            return "Moving \(source.path) would move access root '\(root)'; move its contents instead"
         }
     }
 }
