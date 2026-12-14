@@ -63,6 +63,10 @@ public struct WorkspaceMutationAPI: Sendable {
         let outer = context.admission
         let workspace = workspace
 
+        if context.confinement == nil {
+            context.confinement = workspace.confinement
+        }
+
         context.admission = { planned in
             try outer?(
                 planned

@@ -327,7 +327,9 @@ public enum WriteTargetPreflight {
                 )
             }
 
-            return try backupStore.storeBackup(
+            // The store is the host's, outside any workspace confinement.
+            return try FileSystem.unconfined {
+                try backupStore.storeBackup(
                 .init(
                     target: collision.target,
                     data: collision.data,
@@ -335,6 +337,7 @@ public enum WriteTargetPreflight {
                     policy: policy
                 )
             )
+            }
         }
     }
 

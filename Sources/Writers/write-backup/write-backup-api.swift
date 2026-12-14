@@ -61,9 +61,11 @@ public struct WriteBackupAPI: Sendable {
             return nil
         }
 
-        return try store.loadBackup(
+        return try FileSystem.unconfined {
+            try store.loadBackup(
             record
         )
+        }
     }
 
     public func loadRequired(

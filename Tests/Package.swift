@@ -20,6 +20,7 @@ let package = Package(
         .package(url: "https://github.com/swift-lco/Position.git", branch: "master"),
         .package(url: "https://github.com/swift-lco/Readers.git", branch: "master"),
         .package(url: "https://github.com/swift-lco/Path.git", branch: "master"),
+        .package(url: "https://github.com/swift-lco/IO.git", branch: "master"),
 
         .package(url: "https://github.com/swift-tooling/Testing.git", branch: "master"),
         .package(path: ".."),
@@ -34,6 +35,7 @@ let package = Package(
                 .product(name: "Position", package: "Position"),
                 .product(name: "Readers", package: "Readers"),
                 .product(name: "Path", package: "Path"),
+                .product(name: "IO", package: "IO"),
                 .product(name: "Testing", package: "Testing"),
                 .product(name: "Errors", package: "Errors"),
             ]

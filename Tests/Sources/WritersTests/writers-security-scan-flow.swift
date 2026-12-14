@@ -1,4 +1,5 @@
 import Foundation
+import IO
 import Path
 import Testing
 import Writers
@@ -140,6 +141,72 @@ extension WritersFlowSuite {
                     FileManager.default.fileExists(atPath: outside.appendingPathComponent("planted.plist").path),
                     "batch.nothing-outside"
                 )
+            }
+
+            Step("a directory swapped for a link during apply cannot redirect the write (F7 race)") {
+                let workspace = try TestWorkspace("security-apply-race")
+                defer { workspace.remove() }
+
+                let outside = try workspace.directory("outside")
+                let project = try workspace.directory("project")
+                try FileManager.default.createDirectory(
+                    at: project.appendingPathComponent("src"),
+                    withIntermediateDirectories: true
+                )
+
+                let writer = try WorkspaceWriter(root: project)
+                let plan = try writer.mutations.plan(
+                    .createText(at: "src/new.swift", content: "let x = 1\n")
+                )
+
+                // Runs inside the operation, after the parent was checked and
+                // opened: the moment an attacker would swap it.
+                let racing = FileSystemConfinement(roots: [project]) { physical, _ in
+                    guard physical.lastPathComponent.hasSuffix(".tmp"),
+                          !FileManager.default.fileExists(atPath: project.appendingPathComponent("src-old").path)
+                    else { return }
+                    try FileManager.default.moveItem(
+                        at: project.appendingPathComponent("src"),
+                        to: project.appendingPathComponent("src-old")
+                    )
+                    try FileManager.default.createSymbolicLink(
+                        at: project.appendingPathComponent("src"),
+                        withDestinationURL: outside
+                    )
+                }
+
+                let result = writer.mutations.apply(plan, context: .init(confinement: racing))
+
+                try Expect.true(
+                    FileManager.default.fileExists(atPath: project.appendingPathComponent("src-old").path),
+                    "race.swap-happened"
+                )
+                try Expect.equal(try workspace.names(in: outside), [], "race.outside-empty: \(result.status)")
+            }
+
+            Step("workspace mutations run confined and still work") {
+                let workspace = try TestWorkspace("security-confined-ops")
+                defer { workspace.remove() }
+
+                let project = try workspace.directory("project")
+                let writer = try WorkspaceWriter(root: project)
+                let steps: [WorkspaceMutationEntry] = [
+                    .createText(at: "a/one.txt", content: "one\n"),
+                    .copy(from: "a", to: "b"),
+                    .move(from: "b", to: "c"),
+                    .delete(at: "c/one.txt"),
+                ]
+
+                for entry in steps {
+                    let result = writer.mutations.apply(try writer.mutations.plan(entry))
+                    try Expect.equal(result.status, .applied, "confined.\(entry): \(String(describing: result.failed))")
+                }
+
+                let replace = writer.mutations.apply(
+                    try writer.mutations.plan(.replaceText(at: "a/one.txt", content: "two\n"))
+                )
+                try Expect.equal(replace.status, .applied, "confined.replace: \(String(describing: replace.failed))")
+                try Expect.equal(try workspace.read(project.appendingPathComponent("a/one.txt")), "two\n", "confined.replace.content")
             }
 
             Step("a move that would carry a nested root away is refused") {

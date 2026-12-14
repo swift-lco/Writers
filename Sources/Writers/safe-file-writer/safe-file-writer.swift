@@ -289,13 +289,16 @@ public struct FileWriter: Sendable, SafelyWritable {
                 )
             }
 
-            return try backupStore.storeBackup(
+            // The store is the host's, outside any workspace confinement.
+            return try FileSystem.unconfined {
+                try backupStore.storeBackup(
                 .init(
                     target: url,
                     data: data,
                     policy: policy
                 )
             )
+            }
         }
     }
 

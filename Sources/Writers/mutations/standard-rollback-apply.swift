@@ -68,6 +68,20 @@ public struct StandardMutationRollbackApplier: Sendable {
         options: StandardMutationRollbackApplyOptions = .init(),
         context: WriteExecutionContext = .init()
     ) -> StandardMutationRollbackResult {
+        FileSystem.confined(context.confinement) {
+            applyConfined(
+                plan,
+                options: options,
+                context: context
+            )
+        }
+    }
+
+    private func applyConfined(
+        _ plan: StandardMutationRollbackPlan,
+        options: StandardMutationRollbackApplyOptions,
+        context: WriteExecutionContext
+    ) -> StandardMutationRollbackResult {
         var records: [WriteMutationRecord] = []
         var applied: [Int] = []
         var failed: StandardMutationRollbackFailure?

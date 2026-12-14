@@ -1,4 +1,5 @@
 import Foundation
+import IO
 import Path
 
 public struct WorkspaceWriter: Sendable {
@@ -83,6 +84,37 @@ public struct WorkspaceWriter: Sendable {
 
     /// Authorizes every path `entry` touches against the tree as it is now,
     /// under the root that contains it (the innermost governs, as always).
+    /// Confines filesystem operations to this workspace's roots, and checks
+    /// each physical path an operation acts on against the policy, as seen
+    /// under its configured root. Links inside it were followed already, so
+    /// only the policy and containment remain to check.
+    public var confinement: FileSystemConfinement {
+        let access = access
+
+        return FileSystemConfinement(
+            roots: access.roots.values.map {
+                $0.scope.rootURL
+            }
+        ) { _, logical in
+            do {
+                try WorkspaceWriter(
+                    access: access
+                ).reauthorize(
+                    logical
+                )
+            } catch let error as PathSandboxError {
+                // Each hop is checked as it is taken; a link error from
+                // looking further ahead does not apply here.
+                switch error {
+                case .symlinkEscapesRoots, .symlinkNotFollowed, .symlinkLoop:
+                    return
+                default:
+                    throw error
+                }
+            }
+        }
+    }
+
     public func reauthorize(
         _ entry: StandardMutationEntry
     ) throws {

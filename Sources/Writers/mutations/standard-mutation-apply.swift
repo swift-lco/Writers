@@ -91,6 +91,20 @@ public struct StandardMutationApplier: Sendable {
         options: StandardMutationApplyOptions = .init(),
         context: WriteExecutionContext = .init()
     ) -> StandardMutationResult {
+        FileSystem.confined(context.confinement) {
+            applyConfined(
+                plan,
+                options: options,
+                context: context
+            )
+        }
+    }
+
+    private func applyConfined(
+        _ plan: StandardMutationPlan,
+        options: StandardMutationApplyOptions,
+        context: WriteExecutionContext
+    ) -> StandardMutationResult {
         var records: [WriteMutationRecord] = []
         var applied: [UUID] = []
         var failed: StandardMutationFailure?
