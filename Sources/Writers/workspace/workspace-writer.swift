@@ -88,7 +88,13 @@ public struct WorkspaceWriter: Sendable {
     /// each physical path an operation acts on against the policy, as seen
     /// under its configured root. Links inside it were followed already, so
     /// only the policy and containment remain to check.
-    public var confinement: FileSystemConfinement {
+    ///
+    /// Nil under `symlinks: .anywhere`, which opts out of link checks.
+    public var confinement: FileSystemConfinement? {
+        guard access.symlinks != .anywhere else {
+            return nil
+        }
+
         let access = access
 
         return FileSystemConfinement(
