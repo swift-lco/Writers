@@ -100,7 +100,8 @@ public struct WorkspaceWriter: Sendable {
         return FileSystemConfinement(
             roots: access.roots.values.map {
                 $0.scope.rootURL
-            }
+            },
+            followsLinks: access.symlinks != .never
         ) { _, logical, _ in
             do {
                 try WorkspaceWriter(
