@@ -6,8 +6,8 @@ import Writers
 extension WritersFlowSuite {
     /// Writers' errors end to end through the Errors library: identity,
     /// message, a field and the disposition.
-    static var errorSemanticsFlow: TestFlow {
-        TestFlow("error-semantics", tags: ["errors", "mutations"]) {
+    static var errorSemanticsFlow: Test {
+        Test("error-semantics", tags: ["errors", "mutations"]) {
             Step("a planning refusal reads as an input to change") {
                 let workspace = try TestWorkspace("error-semantics-nested")
                 defer { workspace.remove() }

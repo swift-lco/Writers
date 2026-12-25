@@ -3,8 +3,8 @@ import Testing
 import Writers
 
 extension WritersFlowSuite {
-    static var coordinatedMutationFlow: TestFlow {
-        TestFlow("coordinated-mutations", tags: ["mutations", "concurrency", "rollback"]) {
+    static var coordinatedMutationFlow: Test {
+        Test("coordinated-mutations", tags: ["mutations", "concurrency", "rollback"]) {
             Step("disjoint edits use one mutation application, then accept a new round") {
                 let workspace = try TestWorkspace("mutation-coordination-rounds")
                 defer { workspace.remove() }

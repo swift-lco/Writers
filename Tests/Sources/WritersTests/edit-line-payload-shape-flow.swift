@@ -3,8 +3,8 @@ import Testing
 import Writers
 
 extension WritersFlowSuite {
-    static var editLinePayloadShapeFlow: TestFlow {
-        TestFlow(
+    static var editLinePayloadShapeFlow: Test {
+        Test(
             "edit-line-payload-shape",
             tags: [
                 "edit",
@@ -200,7 +200,7 @@ private func expectLinePayloadNewlineViolation(
 
         return
     } catch {
-        throw TestFlowAssertionFailure(
+        throw TestAssertionFailure(
             label: label,
             message: "unexpected error type",
             actual: String(
@@ -212,7 +212,7 @@ private func expectLinePayloadNewlineViolation(
         )
     }
 
-    throw TestFlowAssertionFailure(
+    throw TestAssertionFailure(
         label: label,
         message: "operation did not throw",
         actual: "completed",

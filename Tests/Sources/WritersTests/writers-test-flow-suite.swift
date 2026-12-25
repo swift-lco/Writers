@@ -3,10 +3,8 @@ import Position
 import Testing
 import Writers
 
-enum WritersFlowSuite: TestFlowRegistry {
-    static let title = "Writers flow tests"
-
-    static let flows: [TestFlow] = [
+enum WritersFlowSuite {
+    static let suite = TestSuite("writers", title: "Writers flow tests", tests: [
         writeMutationFlow,
         backupPolicyFlow,
         backupPruneFlow,
@@ -53,12 +51,12 @@ enum WritersFlowSuite: TestFlowRegistry {
         capacityFlow,
         caseOnlyMoveFlow,
         errorSemanticsFlow,
-    ]
+    ])
 }
 
 private extension WritersFlowSuite {
-    static var writeMutationFlow: TestFlow {
-        TestFlow(
+    static var writeMutationFlow: Test {
+        Test(
             "write-mutation",
             tags: ["write", "mutation", "snapshot"]
         ) {
@@ -127,8 +125,8 @@ private extension WritersFlowSuite {
         }
     }
 
-    static var backupPolicyFlow: TestFlow {
-        TestFlow(
+    static var backupPolicyFlow: Test {
+        Test(
             "backup-policy",
             tags: ["write", "backup"]
         ) {
@@ -190,8 +188,8 @@ private extension WritersFlowSuite {
         }
     }
 
-    static var externalBackupStoreFlow: TestFlow {
-        TestFlow(
+    static var externalBackupStoreFlow: Test {
+        Test(
             "external-backup-store",
             tags: ["write", "backup", "external-store"]
         ) {
@@ -296,8 +294,8 @@ private extension WritersFlowSuite {
         }
     }
 
-    static var overwriteConflictFlow: TestFlow {
-        TestFlow(
+    static var overwriteConflictFlow: Test {
+        Test(
             "overwrite-conflict",
             tags: ["write", "conflict"]
         ) {
@@ -336,8 +334,8 @@ private extension WritersFlowSuite {
         }
     }
 
-    static var editPreviewAndRollbackFlow: TestFlow {
-        TestFlow(
+    static var editPreviewAndRollbackFlow: Test {
+        Test(
             "edit-preview-and-rollback",
             tags: ["edit", "preview", "rollback"]
         ) {
@@ -456,8 +454,8 @@ private extension WritersFlowSuite {
         }
     }
 
-    static var mutationSnapshotFlow: TestFlow {
-        TestFlow(
+    static var mutationSnapshotFlow: Test {
+        Test(
             "mutation-snapshot",
             tags: ["mutation", "snapshot"]
         ) {
@@ -543,8 +541,8 @@ private extension WritersFlowSuite {
         }
     }
 
-    static var backupPruneFlow: TestFlow {
-        TestFlow(
+    static var backupPruneFlow: Test {
+        Test(
             "backup-prune",
             tags: ["backup", "retention"]
         ) {
@@ -615,8 +613,8 @@ private extension WritersFlowSuite {
         }
     }
 
-    static var preflightFlow: TestFlow {
-        TestFlow(
+    static var preflightFlow: Test {
+        Test(
             "preflight",
             tags: ["write", "preflight", "backup"]
         ) {
@@ -747,8 +745,8 @@ private extension WritersFlowSuite {
         }
     }
 
-    static var editRecordStoreFlow: TestFlow {
-        TestFlow(
+    static var editRecordStoreFlow: Test {
+        Test(
             "edit-record-store",
             tags: ["edit", "record", "store", "rollback"]
         ) {
@@ -838,8 +836,8 @@ private extension WritersFlowSuite {
         }
     }
 
-    static var editMergeFlow: TestFlow {
-        TestFlow(
+    static var editMergeFlow: Test {
+        Test(
             "edit-merge",
             tags: ["edit", "merge", "drift"]
         ) {
@@ -1031,8 +1029,8 @@ private extension WritersFlowSuite {
         }
     }
 
-    static var mutationRollbackFlow: TestFlow {
-        TestFlow(
+    static var mutationRollbackFlow: Test {
+        Test(
             "mutation-rollback",
             tags: ["mutation", "rollback", "guard"]
         ) {
@@ -1280,8 +1278,8 @@ private extension WritersFlowSuite {
         }
     }
 
-    static var recordStorageFlow: TestFlow {
-        TestFlow(
+    static var recordStorageFlow: Test {
+        Test(
             "record-storage",
             tags: ["record", "storage", "mutation", "edit"]
         ) {
@@ -1566,8 +1564,8 @@ private extension WritersFlowSuite {
         }
     }
 
-    static var storageLocationContractFlow: TestFlow {
-        TestFlow(
+    static var storageLocationContractFlow: Test {
+        Test(
             "storage-location-contract",
             tags: ["storage", "backup", "record", "contract"]
         ) {
@@ -1697,8 +1695,8 @@ private extension WritersFlowSuite {
         }
     }
 
-    static var mutationSurfaceContractFlow: TestFlow {
-        TestFlow(
+    static var mutationSurfaceContractFlow: Test {
+        Test(
             "mutation-surface-contract",
             tags: ["mutation", "surface", "metadata", "contract"]
         ) {
@@ -1816,8 +1814,8 @@ private extension WritersFlowSuite {
         }
     }
 
-    static var writeContractFlow: TestFlow {
-        TestFlow(
+    static var writeContractFlow: Test {
+        Test(
             "write-contract",
             tags: ["write", "preflight", "plan", "contract"]
         ) {
@@ -2001,8 +1999,8 @@ private extension WritersFlowSuite {
         }
     }
 
-    static var writeExecutionContractFlow: TestFlow {
-        TestFlow(
+    static var writeExecutionContractFlow: Test {
+        Test(
             "write-execution-contract",
             tags: ["write", "plan", "execution"]
         ) {
@@ -2163,8 +2161,8 @@ private extension WritersFlowSuite {
         }
     }
 
-    static var storageProtocolContractFlow: TestFlow {
-        TestFlow(
+    static var storageProtocolContractFlow: Test {
+        Test(
             "storage-protocol-contract",
             tags: ["storage", "record", "protocol"]
         ) {
@@ -2302,8 +2300,8 @@ private extension WritersFlowSuite {
         }
     }
 
-    static var rollbackPlanContractFlow: TestFlow {
-        TestFlow(
+    static var rollbackPlanContractFlow: Test {
+        Test(
             "rollback-plan-contract",
             tags: ["mutation", "rollback", "plan"]
         ) {
@@ -2422,8 +2420,8 @@ private extension WritersFlowSuite {
         }
     }
 
-    static var stalePlanContractFlow: TestFlow {
-        TestFlow(
+    static var stalePlanContractFlow: Test {
+        Test(
             "stale-plan-contract",
             tags: ["write", "plan", "stale"]
         ) {
@@ -2567,8 +2565,8 @@ private extension WritersFlowSuite {
         }
     }
 
-    static var backupRecordContractFlow: TestFlow {
-        TestFlow(
+    static var backupRecordContractFlow: Test {
+        Test(
             "backup-record-contract",
             tags: ["backup", "record", "restore"]
         ) {
@@ -2678,8 +2676,8 @@ private extension WritersFlowSuite {
         }
     }
 
-    static var binaryRollbackContractFlow: TestFlow {
-        TestFlow(
+    static var binaryRollbackContractFlow: Test {
+        Test(
             "binary-rollback-contract",
             tags: ["write", "rollback", "binary"]
         ) {
@@ -2824,8 +2822,8 @@ private extension WritersFlowSuite {
         }
     }
 
-    static var targetPreflightContractFlow: TestFlow {
-        TestFlow(
+    static var targetPreflightContractFlow: Test {
+        Test(
             "target-preflight-contract",
             tags: ["preflight", "backup"]
         ) {
@@ -2959,8 +2957,8 @@ private extension WritersFlowSuite {
         }
     }
 
-    static var payloadPolicyContractFlow: TestFlow {
-        TestFlow(
+    static var payloadPolicyContractFlow: Test {
+        Test(
             "payload-policy-contract",
             tags: ["storage", "payload"]
         ) {
@@ -3115,8 +3113,8 @@ private extension WritersFlowSuite {
         }
     }
 
-    static var rollbackSurfaceContractFlow: TestFlow {
-        TestFlow(
+    static var rollbackSurfaceContractFlow: Test {
+        Test(
             "rollback-surface-contract",
             tags: ["mutation", "rollback", "surface"]
         ) {

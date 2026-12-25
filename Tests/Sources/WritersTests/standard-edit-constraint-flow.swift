@@ -4,8 +4,8 @@ import Testing
 import Writers
 
 extension WritersFlowSuite {
-    static var editConstraintFlow: TestFlow {
-        TestFlow(
+    static var editConstraintFlow: Test {
+        Test(
             "edit-constraints",
             tags: [
                 "edit",
@@ -789,7 +789,7 @@ private func expectViolation(
 
         return
     } catch {
-        throw TestFlowAssertionFailure(
+        throw TestAssertionFailure(
             label: label,
             message: "unexpected error type",
             actual: String(
@@ -801,7 +801,7 @@ private func expectViolation(
         )
     }
 
-    throw TestFlowAssertionFailure(
+    throw TestAssertionFailure(
         label: label,
         message: "operation did not throw",
         actual: "completed",
@@ -827,7 +827,7 @@ private func expectApplyError(
 
         return
     } catch {
-        throw TestFlowAssertionFailure(
+        throw TestAssertionFailure(
             label: label,
             message: "unexpected error type",
             actual: String(
@@ -839,7 +839,7 @@ private func expectApplyError(
         )
     }
 
-    throw TestFlowAssertionFailure(
+    throw TestAssertionFailure(
         label: label,
         message: "operation did not throw",
         actual: "completed",

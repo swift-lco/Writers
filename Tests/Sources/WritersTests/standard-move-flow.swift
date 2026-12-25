@@ -3,8 +3,8 @@ import Testing
 import Writers
 
 extension WritersFlowSuite {
-    static var moveMutationFlow: TestFlow {
-        TestFlow(
+    static var moveMutationFlow: Test {
+        Test(
             "standard-move",
             tags: [
                 "mutation",

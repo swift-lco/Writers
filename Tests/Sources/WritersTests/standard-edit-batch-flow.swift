@@ -4,8 +4,8 @@ import Testing
 import Writers
 
 extension WritersFlowSuite {
-    static var editBatchFlow: TestFlow {
-        TestFlow(
+    static var editBatchFlow: Test {
+        Test(
             "edit-batch",
             tags: [
                 "edit",

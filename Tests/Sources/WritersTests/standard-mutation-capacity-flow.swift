@@ -6,8 +6,8 @@ extension WritersFlowSuite {
     /// Capacity checks against a real FAT32 image (40 MB, files up to 4 GiB − 1).
     /// Sources are sparse files on the host volume, so nothing large is written.
     /// Without `hdiutil` (Linux, sandbox) the flow passes with a note.
-    static var capacityFlow: TestFlow {
-        TestFlow("mutation-capacity", tags: ["mutations", "capacity", "volumes"]) {
+    static var capacityFlow: Test {
+        Test("mutation-capacity", tags: ["mutations", "capacity", "volumes"]) {
             Step("a pass that cannot fit its volume is refused at planning") {
                 #if os(macOS)
                 let workspace = try TestWorkspace("mutation-capacity")

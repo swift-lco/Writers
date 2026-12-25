@@ -3,8 +3,8 @@ import Testing
 import Writers
 
 extension WritersFlowSuite {
-    static var durableMutationValuesFlow: TestFlow {
-        TestFlow(
+    static var durableMutationValuesFlow: Test {
+        Test(
             "durable-mutation-values",
             tags: [
                 "mutation",

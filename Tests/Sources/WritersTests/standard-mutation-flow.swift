@@ -3,8 +3,8 @@ import Testing
 import Writers
 
 extension WritersFlowSuite {
-    static var standardMutationFlow: TestFlow {
-        TestFlow(
+    static var standardMutationFlow: Test {
+        Test(
             "standard-mutation",
             tags: [
                 "mutation",
@@ -53,7 +53,7 @@ extension WritersFlowSuite {
                 )
 
                 guard case .missing = missingState else {
-                    throw TestFlowAssertionFailure(
+                    throw TestAssertionFailure(
                         label: "missing.kind",
                         message: "expected missing resource state",
                         actual: String(
@@ -64,7 +64,7 @@ extension WritersFlowSuite {
                 }
 
                 guard case .text(let text) = emptyState else {
-                    throw TestFlowAssertionFailure(
+                    throw TestAssertionFailure(
                         label: "empty.kind",
                         message: "expected text resource state",
                         actual: String(
@@ -119,7 +119,7 @@ extension WritersFlowSuite {
                 )
 
                 guard case .data(let data) = state else {
-                    throw TestFlowAssertionFailure(
+                    throw TestAssertionFailure(
                         label: "binary.kind",
                         message: "expected data resource state",
                         actual: String(
@@ -200,7 +200,7 @@ extension WritersFlowSuite {
                 )
 
                 guard case .missing = plan.entries[0].before else {
-                    throw TestFlowAssertionFailure(
+                    throw TestAssertionFailure(
                         label: "planned.before",
                         message: "expected missing before-state",
                         actual: String(
@@ -211,7 +211,7 @@ extension WritersFlowSuite {
                 }
 
                 guard case .text(let after) = plan.entries[0].after else {
-                    throw TestFlowAssertionFailure(
+                    throw TestAssertionFailure(
                         label: "planned.after",
                         message: "expected text after-state",
                         actual: String(
@@ -228,7 +228,7 @@ extension WritersFlowSuite {
                 )
 
                 guard case .delete_created_file = plan.entries[0].rollback else {
-                    throw TestFlowAssertionFailure(
+                    throw TestAssertionFailure(
                         label: "planned.rollback",
                         message: "expected delete-created-file rollback action",
                         actual: String(
@@ -538,7 +538,7 @@ extension WritersFlowSuite {
                 )
 
                 guard case .restore_text = plan.entries[0].rollback else {
-                    throw TestFlowAssertionFailure(
+                    throw TestAssertionFailure(
                         label: "delete.rollback",
                         message: "expected restore-text rollback action",
                         actual: String(

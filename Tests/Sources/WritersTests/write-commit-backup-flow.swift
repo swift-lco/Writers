@@ -3,8 +3,8 @@ import Testing
 import Writers
 
 extension WritersFlowSuite {
-    static var symlinkWriteThroughFlow: TestFlow {
-        TestFlow(
+    static var symlinkWriteThroughFlow: Test {
+        Test(
             "symlink-write-through",
             tags: ["write", "symlink", "atomic"]
         ) {
@@ -172,8 +172,8 @@ extension WritersFlowSuite {
         }
     }
 
-    static var backupNamingFlow: TestFlow {
-        TestFlow(
+    static var backupNamingFlow: Test {
+        Test(
             "backup-naming",
             tags: ["backup", "naming"]
         ) {
@@ -358,8 +358,8 @@ extension WritersFlowSuite {
         }
     }
 
-    static var backupKeepZeroFlow: TestFlow {
-        TestFlow(
+    static var backupKeepZeroFlow: Test {
+        Test(
             "backup-keep-zero",
             tags: ["backup", "retention"]
         ) {

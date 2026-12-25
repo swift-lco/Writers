@@ -4,8 +4,8 @@ import Testing
 import Writers
 
 extension WritersFlowSuite {
-    static var coordinatedEditFlow: TestFlow {
-        TestFlow(
+    static var coordinatedEditFlow: Test {
+        Test(
             "coordinated-edit",
             tags: ["edit", "concurrency", "provenance"]
         ) {

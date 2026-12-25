@@ -3,8 +3,8 @@ import Testing
 import Writers
 
 extension WritersFlowSuite {
-    static var positionRangeEditFlow: TestFlow {
-        TestFlow(
+    static var positionRangeEditFlow: Test {
+        Test(
             "position-range-edit",
             tags: [
                 "edit",

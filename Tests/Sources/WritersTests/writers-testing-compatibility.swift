@@ -84,77 +84,67 @@ func Step(
     )
 }
 
-extension TestFlow {
+extension Test {
+    /// TestFlows' steps, for a package that TestFlows itself depends on.
     init(
         _ id: String,
         title: String? = nil,
         tags: Set<String> = [],
+        fileID: String = #fileID,
+        filePath: String = #filePath,
+        line: UInt = #line,
+        column: UInt = #column,
         @WritersTestStepBuilder steps: () -> [WritersTestStep]
     ) {
         let steps = steps()
+        let location = TestSourceLocation(
+            fileID: fileID,
+            filePath: filePath,
+            line: line,
+            column: column
+        )
 
         self.init(
-            id: id,
+            id,
             title: title,
-            tags: tags
-        ) {
-            let startedAt = Date()
-            var results: [TestFlowActionResult] = []
-
+            tags: tags,
+            fileID: fileID,
+            filePath: filePath,
+            line: line,
+            column: column
+        ) { (context: TestContext) async throws -> Void in
             for step in steps {
-                let stepStartedAt = Date()
+                let startedAt = Date()
+                var failure: (any Error)?
 
                 do {
                     try await step.run()
-
-                    results.append(
-                        .pass(
-                            name: step.name,
-                            kind: .step,
-                            startedAt: stepStartedAt,
-                            endedAt: Date()
-                        )
-                    )
                 } catch {
-                    let diagnostics = TestErrorDiagnostics.diagnostics(
-                        for: error
-                    )
+                    failure = error
+                }
 
-                    results.append(
-                        .fail(
-                            name: step.name,
-                            kind: .step,
-                            startedAt: stepStartedAt,
-                            endedAt: Date(),
-                            diagnostics: diagnostics
-                        )
-                    )
-
-                    return .failed(
-                        name: id,
+                await context.record(
+                    TestFlowActionResult(
+                        name: step.name,
+                        kind: .step,
+                        status: failure == nil ? .passed : .failed,
                         startedAt: startedAt,
                         endedAt: Date(),
-                        diagnostics: [
-                            .field(
-                                "failed_action",
-                                step.name
-                            ),
-                            .field(
-                                "failed_action_kind",
-                                TestFlowActionKind.step.rawValue
-                            ),
-                        ] + diagnostics,
-                        steps: results
+                        diagnostics: []
                     )
+                )
+
+                if let failure {
+                    await context.record(
+                        TestIssue(
+                            failure,
+                            fallback: location,
+                            step: step.name
+                        )
+                    )
+                    return
                 }
             }
-
-            return .passed(
-                name: id,
-                startedAt: startedAt,
-                endedAt: Date(),
-                steps: results
-            )
         }
     }
 }

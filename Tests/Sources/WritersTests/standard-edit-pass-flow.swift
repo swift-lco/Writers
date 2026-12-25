@@ -3,8 +3,8 @@ import Testing
 import Writers
 
 extension WritersFlowSuite {
-    static var editPassFlow: TestFlow {
-        TestFlow(
+    static var editPassFlow: Test {
+        Test(
             "edit-pass",
             tags: [
                 "edit",

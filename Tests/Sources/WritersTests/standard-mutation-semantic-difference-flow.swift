@@ -5,8 +5,8 @@ import Testing
 import Writers
 
 extension WritersFlowSuite {
-    static var semanticMutationDifferenceFlow: TestFlow {
-        TestFlow("semantic-mutation-difference", tags: ["difference", "mutation", "planned"]) {
+    static var semanticMutationDifferenceFlow: Test {
+        Test("semantic-mutation-difference", tags: ["difference", "mutation", "planned"]) {
             Step("prepared file edits retain tree and text relations") {
                 let workspace = try TestWorkspace("semantic-mutation-difference")
                 defer { workspace.remove() }

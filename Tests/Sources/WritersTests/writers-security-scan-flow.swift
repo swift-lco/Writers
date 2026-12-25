@@ -50,8 +50,8 @@ private func denying(
 }
 
 extension WritersFlowSuite {
-    static var securityScanFlow: TestFlow {
-        TestFlow(
+    static var securityScanFlow: Test {
+        Test(
             "writers.security-scan",
             tags: ["security", "symlink", "backup", "workspace", "regression"]
         ) {
@@ -92,7 +92,7 @@ extension WritersFlowSuite {
                 let location = try payloads.storeContent("token=1\n", mutationID: UUID(), name: "before.txt")
 
                 guard let payload = location?.localURL else {
-                    throw TestFlowAssertionFailure(
+                    throw TestAssertionFailure(
                         label: "record.location",
                         message: "expected a local payload",
                         actual: String(describing: location),

@@ -3,8 +3,8 @@ import Testing
 import Writers
 
 extension WritersFlowSuite {
-    static var standardMutationAutomaticRollbackFlow: TestFlow {
-        TestFlow(
+    static var standardMutationAutomaticRollbackFlow: Test {
+        Test(
             "standard-mutation-automatic-rollback",
             tags: [
                 "mutation",

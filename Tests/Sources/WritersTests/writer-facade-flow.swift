@@ -3,8 +3,8 @@ import Testing
 import Writers
 
 extension WritersFlowSuite {
-    static var writerFacadeFlow: TestFlow {
-        TestFlow(
+    static var writerFacadeFlow: Test {
+        Test(
             "writer-facades",
             tags: [
                 "writer",

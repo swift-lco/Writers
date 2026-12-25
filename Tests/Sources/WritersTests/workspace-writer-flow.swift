@@ -4,8 +4,8 @@ import Testing
 import Writers
 
 extension WritersFlowSuite {
-    static var workspaceWriterFlow: TestFlow {
-        TestFlow(
+    static var workspaceWriterFlow: Test {
+        Test(
             "workspace-writer",
             tags: [
                 "workspace",

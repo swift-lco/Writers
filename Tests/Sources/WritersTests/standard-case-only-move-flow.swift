@@ -6,8 +6,8 @@ extension WritersFlowSuite {
     /// Case-only renames on case-insensitive volumes: the host volume when it is
     /// case-insensitive (default APFS), and an exFAT image (IO's no-replace
     /// fallback). Each part reports and passes when its volume is unavailable.
-    static var caseOnlyMoveFlow: TestFlow {
-        TestFlow("case-only-move", tags: ["mutations", "move", "volumes"]) {
+    static var caseOnlyMoveFlow: Test {
+        Test("case-only-move", tags: ["mutations", "move", "volumes"]) {
             Step("case-only move applies and rolls back on the host volume") {
                 let workspace = try TestWorkspace("case-only-move-host")
                 defer { workspace.remove() }
